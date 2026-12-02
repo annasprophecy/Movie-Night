@@ -2,24 +2,23 @@
 
 // handle form submission and query construction
 $(function () {
-    $("#submit-btn").on("click", function () {
+    $("#submit-btn").on("click", function () { //submit button for movie form (this is before genre form submission)
         $("#movie-form").submit();
     });
 
     //create query components (genre(s), time, release date, rating)
-    $("#movie-form").on("submit", function (event) {
+    $("#movie-form").on("submit", function (event) { //movie form submission event
         event.preventDefault();
         
-        let people = $("#people").val();
-        let releaseDate = $("#release-date").val();
-        let rating = $("#rating").val();
-        let time = $("#end_time").val() - $("#start_time").val();
+        let people = $("#people").val(); //number of people (text box input)
+        let releaseDate = $("#release-date").val(); //release date (text box for dates only or some sort of slider idk)
+        let time = $("#end_time").val() - $("#start_time").val(); //time (calculated from START and END time inputs)
     });
 
-    //create genre form for each person (genre form html in another file)
+    //create genre form for each person
     for (let i = 0; i < people; i++) {
-        let genreForm = $("#genre-form-template").html();
-        $("#genre-forms").append(genreForm);
+        let genreForm = $("#genre-form-template").html(); //need genre form template
+        $("#genre-forms").append(genreForm); //append genre form to genre-forms div
     };
 
     //gather genre selections on genre form submit from each person, deleting duplicates
@@ -56,7 +55,7 @@ const API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI5NGRlNzRiZjE3MTY1MDU4ZWQ1NDM4Y2
 const BASE_URL = 'https://api.themoviedb.org/3/discover/movie';
 
 const params = new URLSearchParams({
-  with_genres: $("#genre").val().join(','), // join selected genres with commas
+  with_genres: $("#genre").val().join(','), 
   primary_release_date.gte: $("#release-date").val(),
   primary_release_date.lte: $("#release-date").val(),
   video_duration: $("#time").val(), // minutes
@@ -111,7 +110,7 @@ function createMovieCard(movie) {
             <button class="select-movie-btn">Select</button>
         </div>
     `);
-    $("#movie-results").append(card);
+    $("#movie-results").append(card); // Append the card to the movie results container 
 };
 
 //click event for selecting a movie card, calculating the total time of selected movies. If the total time exceeds the remaining time, display an alert and do not allow the selection. 
@@ -152,7 +151,7 @@ function updateRemainingTimeDisplay() {
 
 //load more movies if needed, using Load More button
 function loadMoreMovies() {
-    $("#load-more-btn").on("click", function () {
+    $("#load-more-btn").on("click", function () { //load more button somewhere on movie selection page
         if (remainingTime > 0) {
             fetchMoreMovies();
         } else {
@@ -174,7 +173,7 @@ function fetchMoreMovies() {
 };
 
 //remove saved movie from remove button click event
-$(".remove-movie-btn").on("click", function () {
+$(".remove-movie-btn").on("click", function () { 
     const movieId = $(this).closest(".movie-card").data("movie-id");
     let selectedMovies = JSON.parse(localStorage.getItem("selectedMovies")) || [];
     selectedMovies = selectedMovies.filter(id => id !== movieId);
