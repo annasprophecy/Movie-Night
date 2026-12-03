@@ -21,7 +21,24 @@
     <main>
         <!--Website Description-->
         <section id="intro-section">
-            <h2></h2>
+            <h2>Plan your movie night</h2>
+            <p>Give more details about your group and the available times.</p>
+
+        <form id="movie-form">
+            <label for="people">Number of People:</label>
+            <input id="people" name="people" type="number" min="1" required>
+
+            <label for="release-date">Release Date:</label>
+            <input id="release-date" name="release-date" type="date">
+
+            <label for="start_time">Start time:</label>
+            <input id="start_time" name="start_time" type="time" required>
+
+            <label for="end_time">End time:</label>
+            <input id="end_time" name="end_time" type="time" required>
+
+            <button id="submit-btn" type="submit">Continue</button>
+            </form>
         </section>
     </main>
 </body>
