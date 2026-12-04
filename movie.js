@@ -51,13 +51,13 @@ $(function () {
 //create query to get movies from TMDB API based on genre selections, time, release date, and rating
 //limit movies to 10 results, sorted by popularity, and display them on the movie selection page with preloaded movie posters.
 
-const API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI5NGRlNzRiZjE3MTY1MDU4ZWQ1NDM4Y2U5ZDVlZjRlNiIsIm5iZiI6MTc5NDY5MjU0MS41MDgsInN1YiI6IjZhZjhkNWJkMTU1OGJkM2I2NjZlMDAxMSIsInNjb3BlcyI6WyJhcGxfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.yKTaMuIK2xQv46JiiybHZwLWJO1hS_o9ZwFeSCARU48";
+const Movie_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI5NGRlNzRiZjE3MTY1MDU4ZWQ1NDM4Y2U5ZDVlZjRlNiIsIm5iZiI6MTc5NDY5MjU0MS41MDgsInN1YiI6IjZhZjhkNWJkMTU1OGJkM2I2NjZlMDAxMSIsInNjb3BlcyI6WyJhcGxfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.yKTaMuIK2xQv46JiiybHZwLWJO1hS_o9ZwFeSCARU48";
 const BASE_URL = 'https://api.themoviedb.org/3/discover/movie';
 
 const params = new URLSearchParams({
   with_genres: $("#genre").val().join(','), 
-  primary_release_date.gte: $("#release-date").val(),
-  primary_release_date.lte: $("#release-date").val(),
+  primary_release_date,gte: $("#release-date").val(), //redo dates
+  primary_release_date,lte: $("#release-date").val(), //redo dates
   video_duration: $("#time").val(), // minutes
   sort_by: 'popularity.desc'
 });
@@ -73,11 +73,11 @@ fetch(`${BASE_URL}?${params}`)
 
 //for each movie returned, create a card with the movie title, director, poster, genre, release date, and description and append it to the movie selection page
 function getMovieDetails(movieId) {
-  const detailsUrl = `https://api.themoviedb.org/3/movie/${movieId}?api_key=${API_KEY}`;
+  const detailsUrl = `https://api.themoviedb.org/3/movie/${movieId}?api_key=${Movie_KEY}`;
 
     fetch(detailsUrl)
     .then(res => res.json())
-    .then(data => {
+    .then(data => { //log movies into console before cards
         console.log("Title:", data.title);
         console.log("Poster:", data.poster_path ? `https://image.tmdb.org/t/p/w500${data.poster_path}` : "No poster");
         console.log("Director:", data.credits?.director?.[0]?.name || "N/A"); // TMDB returns director in credits
@@ -91,7 +91,7 @@ function getMovieDetails(movieId) {
 //save movie selection to local storage
 function saveMovieSelection() {
     const selectedMovies = [];
-    $(".movie-card.selected").each(function() {
+    $(".movie-card.selected").each(function() { //create CSS to deferientiate selected movie cards from unselected movie cards (or move them to top of the list?)
         selectedMovies.push($(this).data("movie-id"));
     });
     localStorage.setItem("selectedMovies", JSON.stringify(selectedMovies));
@@ -134,12 +134,15 @@ $("#load-more-btn").on("click", function () {
     loadMoreMoviesIfNeeded(); 
 });
 
+
+// 
+
 //if remaining time is greater than 0, allow the user to select a movie. 
 // If the remaining time is 0 or less, display an alert and do not allow the selection.
 function updateRemainingTimeDisplay() {
-    $("#remaining-time").text(remainingTime - totalTime);
+    $("#remaining-time").text(remainingTime - totalTime); //have a total time display somewhere on the movie selection page
     if (remainingTime <= 0) {
-        alert("You have no remaining time to select a movie.");
+        alert("You have no remaining time to select a movie."); //leave space for a message to display
         $(".movie-card").off("click");
     }
     if (remainingTime > 0) {
@@ -151,7 +154,7 @@ function updateRemainingTimeDisplay() {
 
 //load more movies if needed, using Load More button
 function loadMoreMovies() {
-    $("#load-more-btn").on("click", function () { //load more button somewhere on movie selection page
+    $("#load-more-btn").on("click", function () { //load more button somewhere on movie selection page (top right?)
         if (remainingTime > 0) {
             fetchMoreMovies();
         } else {
@@ -164,11 +167,11 @@ function loadMoreMovies() {
 function fetchMoreMovies() {
     const params = new URLSearchParams({
         with_genres: $("#genre").val().join(','), // join selected genres with commas
-        primary_release_date.gte: $("#release-date").val(),
-        primary_release_date.lte: $("#release-date").val(),
+        primary_release_date,gte: $("#release-date").val(), //redo dates
+        primary_release_date,lte: $("#release-date").val(), //redo dates
         video_duration: $("#time").val(), // minutes
         sort_by: 'popularity.desc',
-        page: currentPage + 1 // increment page number for pagination
+        page: currentPage + 1 // increment page number for pagination (html formatting)
     });
 };
 
