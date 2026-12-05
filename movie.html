@@ -22,13 +22,13 @@
         <!--Website Description-->
         <section id="intro-section">
             <h2>Plan your movie night</h2>
-            <p>Give more details about your group and the available times.</p>
+            <p>Give more details about your group.</p>
 
             <form id="movie-form">
                 <label for="people">Number of People:</label>
                 <input id="people" name="people" type="number" min="1" required>
 
-                <label for="release-date">Release Date:</label>
+                <label for="release-date">Movie Release Date:</label>
                 <input id="release-date" name="release-date" type="date">
 
                 <label for="start_time">Start time:</label>
@@ -72,6 +72,10 @@
             <button id="load-more-btn" type="button">Load More</button>
             <p>Remaining time: <span id="remaining-time">0</span></p>
         </section>
+<nav class="page-navigation"> 
+<a href="index.html" class="nav-btn" id="back-btn">Back to Home</a>
+<a href="summary.html" class=""nav-btn" id="summary-btn">View Summary</a>
+</nav>
     </main>
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
