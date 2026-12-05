@@ -1,5 +1,4 @@
 // Role #3 - Food Recommendations
-// Movie Night Group Project
 
 (function ($) {
     "use strict";
@@ -126,15 +125,33 @@
     };
 
     function normalizeGenre(genre) {
+        if (genre && typeof genre === "object") {
+            genre = genre.name || genre.id;
+        }
+
         const value = String(genre || "").trim().toLowerCase();
 
         const aliases = {
+            "28": "action",
+            "12": "adventure",
+            "16": "animation",
+            "35": "comedy",
+            "80": "crime",
+            "99": "documentary",
+            "18": "drama",
+            "14": "fantasy",
+            "27": "horror",
+            "10749": "romance",
+            "878": "science fiction",
+            "53": "thriller",
+            "37": "western",
             "rom-com": "romance",
             "romcom": "romance",
             "romantic comedy": "romance"
         };
 
-        return aliases[value] || value;
+        return Object.prototype.hasOwnProperty.call(aliases, value)
+            ? aliases[value] : value;
     }
 
     function normalizeRestrictions(restrictions) {
@@ -142,20 +159,16 @@
             return [];
         }
 
-        if (Array.isArray(restrictions)) {
-            return restrictions
-                .map(function (item) {
-                    return String(item).trim().toLowerCase();
-                })
-                .filter(Boolean);
-        }
+        const values = Array.isArray(restrictions)
+            ? restrictions : String(restrictions).split(",");
 
-        return String(restrictions)
-            .split(",")
-            .map(function (item) {
-                return item.trim().toLowerCase();
-            })
-            .filter(Boolean);
+        return values.map(function (item) {
+            return String(item).trim().toLowerCase();
+        }).filter(function (item) {
+            return item !== "" &&
+                item !== "none" &&
+                item !== "no restrictions";
+        });
     }
 
     function matchesDiet(item, restrictions) {
@@ -172,17 +185,25 @@
         const type = String(eventType || "").trim().toLowerCase();
         const name = item.name.toLowerCase();
 
-        if (type === "family" && (name.includes("popcorn") || name.includes("fruit"))) {
+        if (
+            type === "family" &&
+            (name.includes("popcorn") || name.includes("fruit"))
+        ) {
             return 2;
         }
 
-        if (type === "couple" && (name.includes("chocolate") || name.includes("mocktail"))) {
+        if (
+            type === "couple" &&
+            (name.includes("chocolate") || name.includes("mocktail"))
+        ) {
             return 2;
         }
 
         if (
             (type === "friends" || type === "group of friends") &&
-            (name.includes("nachos") || name.includes("popcorn") || name.includes("pretzel"))
+            (name.includes("nachos") ||
+                name.includes("popcorn") ||
+                name.includes("pretzel"))
         ) {
             return 2;
         }
@@ -192,15 +213,63 @@
 
     function getFoodRecommendation(options) {
         const settings = options || {};
-        const genre = normalizeGenre(settings.genre);
-        const people = Math.max(1, Number(settings.people) || 1);
-        const budget = Number(settings.budget);
-        const hasBudget = Number.isFinite(budget) && budget >= 0;
-        const restrictions = normalizeRestrictions(settings.dietaryRestrictions);
+
+        const inputGenres = Array.isArray(settings.genre)
+            ? settings.genre : [settings.genre];
+
+        const genres = inputGenres
+            .map(normalizeGenre)
+            .filter(Boolean);
+
+        const genre = genres[0] || "";
+
+        const inputPeople = Number(settings.people);
+
+        const people =
+            Number.isInteger(inputPeople) && inputPeople >= 1
+                ? inputPeople : 1;
+
+        const rawBudget = settings.budget;
+        const budget = Number(rawBudget);
+
+        const hasBudget =
+            rawBudget !== undefined &&
+            rawBudget !== null &&
+            String(rawBudget).trim() !== "" &&
+            Number.isFinite(budget) &&
+            budget >= 0;
+
+        const restrictions =
+            normalizeRestrictions(settings.dietaryRestrictions);
+
         const eventType = settings.eventType || "";
 
-        const genreOptions =
-            foodRecommendations[genre] || foodRecommendations.comedy;
+        // Combine snack options without duplicates.
+        const genreOptions = [];
+
+        genres.forEach(function (name) {
+            if (
+                Object.prototype.hasOwnProperty.call(
+                    foodRecommendations, name
+                )
+            ) {
+                foodRecommendations[name].forEach(function (item) {
+                    if (!genreOptions.some(function (existing) {
+                        return existing.name === item.name;
+                    })) {
+                        genreOptions.push(item);
+                    }
+                });
+            }
+        });
+
+        // General snack options for unsupported genres.
+        if (genreOptions.length === 0) {
+            genreOptions.push.apply(
+                genreOptions,
+                foodRecommendations.comedy
+            );
+        }
 
         const compatibleItems = genreOptions
             .filter(function (item) {
@@ -229,7 +298,8 @@
                 return;
             }
 
-            const newTotal = estimatedTotal + item.estimatedCost;
+            const newTotal =
+                estimatedTotal + item.estimatedCost;
 
             if (!hasBudget || newTotal <= budget) {
                 selectedItems.push(item);
@@ -261,7 +331,9 @@
     }
 
     function renderFoodRecommendation(result, containerSelector) {
-        const selector = containerSelector || "#food-recommendations";
+        const selector =
+            containerSelector || "#food-recommendations";
+
         const container = $(selector);
 
         if (container.length === 0) {
@@ -305,7 +377,10 @@
 
             $("<p>")
                 .addClass("food-cost")
-                .text("Estimated cost: $" + item.estimatedCost.toFixed(2))
+                .text(
+                    "Estimated cost: $" +
+                    item.estimatedCost.toFixed(2)
+                )
                 .appendTo(card);
 
             card.appendTo(container);
@@ -315,7 +390,7 @@
             .addClass("food-total")
             .text(
                 "Estimated snack total: $" +
-                    result.estimatedTotal.toFixed(2)
+                result.estimatedTotal.toFixed(2)
             )
             .appendTo(container);
 
