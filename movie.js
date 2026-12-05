@@ -13,17 +13,29 @@ $(function () {
         
         let people = $("#people").val(); //number of people (text box input)
         let releaseDate = $("#release-date").val(); //release date (text box for dates only or some sort of slider idk)
-        let time = $("#end_time").val() - $("#start_time").val(); //time (calculated from START and END time inputs)
+        let startTime = $("#start_time").toISOString().getTimezoneOffset().val(); 
+        let endTime = $("#end_time").val();
     });
-
-    //change movie release date format to YYYY-MM-DD for TMDB API query
-    function formatReleaseDate(date) {
-        let formattedDate = new Date(date);
-        let year = formattedDate.getFullYear();
-        let month = (formattedDate.getMonth() + 1).toString().padStart(2, '0');
-        let day = formattedDate.getDate().toString().padStart(2, '0');
-        return `${year}-${month}-${day}`;
+    
+   function timeToMinutes(time) {
+    const [hours, minutes] = time.split(":").map(Number);
+    return hours * 60 + minutes;
     }
+
+    let remainingTime = 0;
+
+    function calcDiff(startTime, endTime) {
+        const startMinutes = timeToMinutes(startTime);
+        let endMinutes = timeToMinutes(endTime);
+
+        // Handle a movie night ending after midnight.
+        if (endMinutes < startMinutes) {
+            endMinutes += 24 * 60;
+        }
+
+        return endMinutes - startMinutes;
+    };
+
     //create genre form for each person
     function createGenreForms(people) {
         for (let i = 0; i < people; i++) {
@@ -65,11 +77,27 @@ $(function () {
         }; 
     });
 
-//create query to get movies from TMDB API based on genre selections, time, release date, and rating
-//limit movies to 10 results, sorted by popularity, and display them on the movie selection page with preloaded movie posters.
+    //create query to get movies from TMDB API based on genre selections, time, release date, and rating
+    //limit movies to 10 results, sorted by popularity, and display them on the movie selection page with preloaded movie posters.
 
-const API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI5NGRlNzRiZjE3MTY1MDU4ZWQ1NDM4Y2U5ZDVlZjRlNiIsIm5iZiI6MTc5NDY5MjU0MS41MDgsInN1YiI6IjZhZjhkNWJkMTU1OGJkM2I2NjZlMDAxMSIsInNjb3BlcyI6WyJhcGxfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.yKTaMuIK2xQv46JiiybHZwLWJO1hS_o9ZwFeSCARU48";
-const BASE_URL = 'https://api.themoviedb.org/3/discover/movie';
+
+    //API Key encryption and decryption functions
+    const API_KEY_JS = require('api_key_js');
+
+    function encryptData(data, key) {
+    return API_KEY_JS.AES.encrypt(data, key).toString();
+    }
+
+    function decryptData(encryptedData, key) {
+    return API_KEY_JS.AES.decrypt(encryptedData, key).toString(API_KEY_JS.enc.Utf8);
+    }
+
+    const API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI5NGRlNzRiZjE3MTY1MDU4ZWQ1NDM4Y2U5ZDVlZjRlNiIsIm5iZiI6MTc5NDY5MjU0MS41MDgsInN1YiI6IjZhZjhkNWJkMTU1OGJkM2I2NjZlMDAxMSIsInNjb3BlcyI6WyJhcGxfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.yKTaMuIK2xQv46JiiybHZwLWJO1hS_o9ZwFeSCARU48";
+    const encrypted = encryptData(API_KEY, "your-secure-encryption-key");
+
+    localStorage.setItem("api_key_encrypted", encrypted);
+
+    const BASE_URL = 'https://api.themoviedb.org/3/discover/movie';
 
 async function fetchMovies() {
   const params = new URLSearchParams({
@@ -83,12 +111,13 @@ async function fetchMovies() {
     .then(res => res.json())
     .then(data => {
         data.results.forEach(movie => {
+            const top10 = data.results.slice(0, 10); // take first 10
+            console.log("Top 10 Movies:", top10);
             createMovieCard(movie);
         });
-        })
-});
 
-getmovieDetails(movie.id); //get movie details for each movie returned
+       getMovieDetails(movie.id); //get movie details for each movie returned 
+})});
 
 //for each movie returned, create a card with the movie title, director, poster, genre, release date, and description and append it to the movie selection page
 function getMovieDetails(movieId) {
@@ -100,7 +129,7 @@ function getMovieDetails(movieId) {
         console.log("Title:", data.title);
         console.log("Poster:", data.poster_path ? `https://image.tmdb.org/t/p/w500${data.poster_path}` : "No poster");
         console.log("Director:", data.credits?.director?.[0]?.name || "N/A"); // TMDB returns director in credits
-        console.log("Genres:", data.genres.map(g => g.name).join(", "));
+        console.log("Genres:", data.with_genres.map(g => g.name).join(", "));
         console.log("Release Date:", data.release_date);
         console.log("Overview:", data.overview);
         console.log("Runtime:", data.runtime + " minutes");
@@ -114,7 +143,7 @@ function createMovieCard(movie) {
             <img src="https://image.tmdb.org/t/p/w500${movie.poster_path}" alt="${movie.title} poster">
             <h3>${movie.title}</h3>
             <p>Director: ${movie.director}</p>
-            <p>Genres: ${movie.genres.join(', ')}</p>
+            <p>Genres: ${movie.with_genres.join(', ')}</p>
             <p>Release Date: ${movie.release_date}</p>
             <p>${movie.overview}</p>
             <button class="select-movie-btn">Select</button>
@@ -123,6 +152,8 @@ function createMovieCard(movie) {
     $("#movie-results").append(card); // Append the card to the movie results container 
 };
 
+//LOGIC ERROR - SUMMARY PAGE REQUIRES MORE INFORMATION FOR THE MOVIE CARDS (COMPLETE MOVIE OBJECTS)
+//LOGIC ERROR - movieNightPlan local-storage key
 //save movie selection to local storage
 //local storage for movie selection for summary page, so that the user can see their selected movies and the total time of the selected movies.
 function saveMovieSelection() {
@@ -154,6 +185,7 @@ $("#load-more-btn").on("click", function () {
     loadMoreMoviesIfNeeded(); 
 });
 
+//TIME LOGIC ERROR!
 //if remaining time is greater than 0, allow the user to select a movie. 
 // If the remaining time is 0 or less, display an alert and do not allow the selection.
 function updateRemainingTimeDisplay() {
@@ -187,10 +219,11 @@ function fetchMoreMovies() {
         primary_release_date,gte: $("#release-date").val(),
         primary_release_date,lte: $("#release-date").val(),
         video_duration: $("#time").val(), // minutes
-        sort_by: 'popularity.desc',
-        page: currentPage + 1 // increment page number for pagination
-    });
+        sort_by: 'popularity.desc'
+    });   
+    getMovieDetails(movie.id); //get movie details for each movie returned 
 };
+
 
 //remove saved movie from remove button click event
 $(".remove-movie-btn").on("click", function () { 
@@ -200,4 +233,5 @@ $(".remove-movie-btn").on("click", function () {
     localStorage.setItem("selectedMovies", JSON.stringify(selectedMovies)); //local storage for selected movies
     $(this).closest(".movie-card").remove();
 });
+
 }}});
