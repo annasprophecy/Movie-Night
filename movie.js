@@ -56,8 +56,8 @@ const BASE_URL = 'https://api.themoviedb.org/3/discover/movie';
 
 const params = new URLSearchParams({
   with_genres: $("#genre").val().join(','), 
-  primary_release_date.gte: $("#release-date").val(),
-  primary_release_date.lte: $("#release-date").val(),
+  "primary_release_date.gte": $("#release-date").val(),
+  "primary_release_date.lte": $("#release-date").val(),
   video_duration: $("#time").val(), // minutes
   sort_by: 'popularity.desc'
 });
@@ -164,9 +164,9 @@ function loadMoreMovies() {
 function fetchMoreMovies() {
     const params = new URLSearchParams({
         with_genres: $("#genre").val().join(','), // join selected genres with commas
-        primary_release_date.gte: $("#release-date").val(),
-        primary_release_date.lte: $("#release-date").val(),
-        video_duration: $("#time").val(), // minutes
+        "primary_release_date.gte": $("#release-date").val(),
+        "primary_release_date.lte": $("#release-date").val(),
+        "video_duration": $("#time").val(), // minutes
         sort_by: 'popularity.desc',
         page: currentPage + 1 // increment page number for pagination
     });
