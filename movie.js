@@ -5,7 +5,6 @@ $(function () {
     $("#submit-btn").on("click", function () { //submit button for movie form (this is before genre form submission)
         $("#movie-form").submit();
         createGenreForms($("#people").val());
-        getMovieDetails(); 
     });
 
     //create query components (genre(s), time, release date, rating)
@@ -17,6 +16,14 @@ $(function () {
         let time = $("#end_time").val() - $("#start_time").val(); //time (calculated from START and END time inputs)
     });
 
+    //change movie release date format to YYYY-MM-DD for TMDB API query
+    function formatReleaseDate(date) {
+        let formattedDate = new Date(date);
+        let year = formattedDate.getFullYear();
+        let month = (formattedDate.getMonth() + 1).toString().padStart(2, '0');
+        let day = formattedDate.getDate().toString().padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
     //create genre form for each person
     function createGenreForms(people) {
         for (let i = 0; i < people; i++) {
@@ -30,6 +37,8 @@ $(function () {
 
     $("#genre-btn").on("click", function () {
         $('#genre-form').submit();
+        movieSelections = []; //reset movie selections on genre form submit
+        fetchMovies(); //call fetchMovies function
     });
 
     $("#genre-form").on("submit", function (event) {
@@ -53,7 +62,7 @@ $(function () {
 
         if (!genreSelections.includes(genreId[genre])) {
             genreSelections.push(genreId[genre]);
-        };
+        }; 
     });
 
 //create query to get movies from TMDB API based on genre selections, time, release date, and rating
@@ -62,22 +71,24 @@ $(function () {
 const API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI5NGRlNzRiZjE3MTY1MDU4ZWQ1NDM4Y2U5ZDVlZjRlNiIsIm5iZiI6MTc5NDY5MjU0MS41MDgsInN1YiI6IjZhZjhkNWJkMTU1OGJkM2I2NjZlMDAxMSIsInNjb3BlcyI6WyJhcGxfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.yKTaMuIK2xQv46JiiybHZwLWJO1hS_o9ZwFeSCARU48";
 const BASE_URL = 'https://api.themoviedb.org/3/discover/movie';
 
-const params = new URLSearchParams({
-  with_genres: $("#genre").val().join(','), 
-  primary_release_date,gte: $("#release-date").val(),
-  primary_release_date,lte: $("#release-date").val(),
-  video_duration: $("#time").val(), // minutes
-  sort_by: 'popularity.desc'
+async function fetchMovies() {
+  const params = new URLSearchParams({
+    with_genres: genreSelections.join(','), // join selected genres with commas
+    primary_release_date,gte: formatReleaseDate($("#release-date").val()),
+    primary_release_date,lte: formatReleaseDate($("#release-date").val()),
+    video_duration: $("#time").val(), // minutes
+    sort_by: 'popularity.desc', //popularity descending
+
+    await: fetch(`${BASE_URL}?${params}`)
+    .then(res => res.json())
+    .then(data => {
+        data.results.forEach(movie => {
+            createMovieCard(movie);
+        });
+        })
 });
 
-fetch(`${BASE_URL}?${params}`)
-  .then(res => res.json())
-  .then(data => {
-    data.results.forEach(movie => {
-      console.log(`${movie.title} — ${movie.overview}`);
-    });
-  })
-  .catch(err => console.error(err));
+getmovieDetails(movie.id); //get movie details for each movie returned
 
 //for each movie returned, create a card with the movie title, director, poster, genre, release date, and description and append it to the movie selection page
 function getMovieDetails(movieId) {
@@ -96,16 +107,6 @@ function getMovieDetails(movieId) {
   });
 };
 
-//save movie selection to local storage
-//local storage for movie selection for summary page, so that the user can see their selected movies and the total time of the selected movies.
-function saveMovieSelection() {
-    const selectedMovies = [];
-    $(".movie-card.selected").each(function() {
-        selectedMovies.push($(this).data("movie-id"));
-    });
-    localStorage.setItem("selectedMovies", JSON.stringify(selectedMovies));
-}
-
 //write movie details into a movie card and append it to the movie.html (selection page) with preloaded movie posters 
 function createMovieCard(movie) {
     const card = $(`
@@ -121,6 +122,16 @@ function createMovieCard(movie) {
     `);
     $("#movie-results").append(card); // Append the card to the movie results container 
 };
+
+//save movie selection to local storage
+//local storage for movie selection for summary page, so that the user can see their selected movies and the total time of the selected movies.
+function saveMovieSelection() {
+    const selectedMovies = [];
+    $(".movie-card.selected").each(function() {
+        selectedMovies.push($(this).data("movie-id"));
+    });
+    localStorage.setItem("selectedMovies", JSON.stringify(selectedMovies));
+}
 
 //click event for selecting a movie card, calculating the total time of selected movies. If the total time exceeds the remaining time, display an alert and do not allow the selection. 
 // Update the remaining time display accordingly.
@@ -189,4 +200,4 @@ $(".remove-movie-btn").on("click", function () {
     localStorage.setItem("selectedMovies", JSON.stringify(selectedMovies)); //local storage for selected movies
     $(this).closest(".movie-card").remove();
 });
-}});
+}}});
