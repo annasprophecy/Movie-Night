@@ -115,6 +115,9 @@ function createMovieCard(movie) {
 
 //click event for selecting a movie card, calculating the total time of selected movies. If the total time exceeds the remaining time, display an alert and do not allow the selection. 
 // Update the remaining time display accordingly.
+
+// summary card for movie selections - selected movie cards should be displayed in the summary card with same information. 
+// On the summary card there should be no option to deselect movie.
 $(".movie-card").on("click", function () {
     $(this).toggleClass("selected");
     // Calculate total time of selected movies
@@ -133,9 +136,7 @@ $(".movie-card").on("click", function () {
 $("#load-more-btn").on("click", function () {
     loadMoreMoviesIfNeeded(); 
 });
-
-
-// 
+ 
 
 //if remaining time is greater than 0, allow the user to select a movie. 
 // If the remaining time is 0 or less, display an alert and do not allow the selection.
