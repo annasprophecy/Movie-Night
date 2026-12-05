@@ -4,6 +4,8 @@
 $(function () {
     $("#submit-btn").on("click", function () { //submit button for movie form (this is before genre form submission)
         $("#movie-form").submit();
+        createGenreForms($("#people").val());
+        getMovieDetails(); 
     });
 
     //create query components (genre(s), time, release date, rating)
@@ -16,13 +18,19 @@ $(function () {
     });
 
     //create genre form for each person
-    for (let i = 0; i < people; i++) {
+    function createGenreForms(people) {
+        for (let i = 0; i < people; i++) {
         let genreForm = $("#genre-form-template").html(); //need genre form template
         $("#genre-forms").append(genreForm); //append genre form to genre-forms div
+        }
     };
 
     //gather genre selections on genre form submit from each person, deleting duplicates
     let genreSelections = [];
+
+    $("#genre-btn").on("click", function () {
+        $('#genre-form').submit();
+    });
 
     $("#genre-form").on("submit", function (event) {
         event.preventDefault();
@@ -89,6 +97,7 @@ function getMovieDetails(movieId) {
 };
 
 //save movie selection to local storage
+//local storage for movie selection for summary page, so that the user can see their selected movies and the total time of the selected movies.
 function saveMovieSelection() {
     const selectedMovies = [];
     $(".movie-card.selected").each(function() {
@@ -177,7 +186,7 @@ $(".remove-movie-btn").on("click", function () {
     const movieId = $(this).closest(".movie-card").data("movie-id");
     let selectedMovies = JSON.parse(localStorage.getItem("selectedMovies")) || [];
     selectedMovies = selectedMovies.filter(id => id !== movieId);
-    localStorage.setItem("selectedMovies", JSON.stringify(selectedMovies));
+    localStorage.setItem("selectedMovies", JSON.stringify(selectedMovies)); //local storage for selected movies
     $(this).closest(".movie-card").remove();
 });
 }});
