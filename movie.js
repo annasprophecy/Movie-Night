@@ -104,20 +104,7 @@ $(function () {
         return end - start;
     }
 
-    //API Key Encryption - FIX THIS
-    function encryptData(data, key) {
-    return API_KEY_JS.AES.encrypt(data, key).toString();
-    }
-
-    function decryptData(encryptedData, key) {
-    return API_KEY_JS.AES.decrypt(encryptedData, key).toString(API_KEY_JS.enc.Utf8);
-    }
-
     const API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI5NGRlNzRiZjE3MTY1MDU4ZWQ1NDM4Y2U5ZDVlZjRlNiIsIm5iZiI6MTc5NDY5MjU0MS41MDgsInN1YiI6IjZhZjhkNWJkMTU1OGJkM2I2NjZlMDAxMSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.yKTaMuIK2xQv46JiiybHZwLWJO1hS_o9ZwFeSCARU48";
-    const encrypted = encryptData(API_KEY, "your-secure-encryption-key");
-
-    localStorage.setItem("api_key_encrypted", encrypted);
-
     const BASE_URL = `https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}`
 
     //new query code
@@ -233,15 +220,6 @@ $(function () {
         localStorage.setItem("selectedMovies", JSON.stringify(selectedMovies));
     };
 
-    //new select/deselect button logic 
-    $("#movie-results").on("click", ".select-movie-btn", function () {
-        const card = $(this).closest(".movie-card");
-        const isSelected = !card.hasClass("selected");
-
-        card.toggleClass("selected", isSelected);
-        $(this).text(isSelected ? "Deselect" : "Select");
-        saveMovieSelection();
-    });
 
     //set total time of selected movies to ensure selections don't go over time set in movie form
     let totalTime = 0;
@@ -263,6 +241,7 @@ $(function () {
         $("#remaining-time").text(remainingTime);
     }
 
+    //selecting/deselecting movie
     $("#movie-results").on("click", ".select-movie-btn", function () {
         const card = $(this).closest(".movie-card");
         const selecting = !card.hasClass("selected");
@@ -270,19 +249,21 @@ $(function () {
         if (selecting) {
             const proposedRuntime =
                 getSelectedRuntime() + (Number(card.attr("data-runtime")) || 0);
+            const proposedTotal =
+                proposedRuntime + getBreakBuffer(proposedRuntime);
 
-            if (proposedRuntime + getBreakBuffer(proposedRuntime) > eventTime) {
-                alert("The selected movies and required breaks exceed the available time.");
+            if (proposedTotal > eventTime) {
+                alert("Movie selection goes over event time.");
                 return;
             }
         }
 
         card.toggleClass("selected", selecting);
         $(this).text(selecting ? "Deselect" : "Select");
+
         updateRemainingTimeDisplay();
         saveMovieSelection();
     });
-    //
 
     //Load more movies if needed, using Load More button
     $("#load-more-btn").on("click", function () {
