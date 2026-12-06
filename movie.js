@@ -224,12 +224,6 @@ $(function () {
         $("#movie-results").append(card);
     };
 
-    //update to top 10 movies to not overfill page (movies are queried by popularity)
-    for (const result of data.results.slice(0, 10)) {
-        const details = getMovieDetails(result.id);
-        createMovieCard(details);
-    };
-
     //save movie selections
     function saveMovieSelection() {
         const selectedMovies = [];
