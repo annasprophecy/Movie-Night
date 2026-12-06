@@ -1,6 +1,19 @@
 //edits
 
 $(function () {
+    //TMDB only has 20 movies per page return in a GET query. logic with pages is adjusted for this.
+
+    //define page result variables for query
+    //newly added for load more button function
+    let nextDiscoveryPage = 1;
+    let pendingResults = [];
+    let totalDiscoveryPages = Infinity;
+    let isLoadingBatch = false;
+
+    const BATCH_SIZE = 10; //load 10 at a time
+    const MAX_MOVIES = 40; //set so that the page doesn't get too long
+
+
     //define movie form variables
     let people = 0; 
     //removed release date
@@ -8,12 +21,12 @@ $(function () {
     let endTime = 0;
     
 
-    //define food recommendation variables
+    //define food recommendation variables - FOR JP
     let event_type;
     let snack_budget;
     let dietary_resrictions;
 
-    //define evnet and remaining time
+    //define event and remaining time
     let eventTime;
     let remainingTime;
 
@@ -38,7 +51,7 @@ $(function () {
 
     //creates genre forms for # of people using template
     function createGenreForm(people) {
-        $("#genre-forms").empty();
+        $("#genre-forms").empty(); 
 
         const genreForm = $("#genre-form-template").html();
         for (let i = 0; i < people; i++) {
@@ -49,34 +62,9 @@ $(function () {
     //set genre selections (for multiple selections without duplicates)
     let genreSelections = [];
 
-    //submit genre form
-    $("#submit-genres-btn").on("click", async function () {
-    try {
-        await getMovieDetails();
-    } catch (error) {
-        console.error("Could not load movie suggestions:", error);
-        $("#movie-results").text("Could not load movies. Please try again.");
-    }
-    });
-
-    //get genre ids
+    //get genres
     $("#genre-form").on("submit", function (){
         let genre = $("#genre").val().trim().toLowerCase();
-        let genreID = {
-            "action" : 28,
-            "adventure" : 12,
-            "animation" : 16,
-            "comedy" : 35,
-            "crime" : 80,
-            "documentary" : 99,
-            "drama" : 18,
-            "fantasy" : 14,
-            "horror" : 27,
-            "romance" : 10749,
-            "science fiction" : 878,
-            "thriller" : 53
-        };
-        //push to genreSelections array
          if (!genreSelections.includes(genreID[genre])) {
             genreSelections.push(genreID[genre]);
         }; 
@@ -87,8 +75,6 @@ $(function () {
     const [hours, minutes] = time.split(":").map(Number);
     return hours * 60 + minutes;
     }
-
-    
 
     //updated calcDiff
     function calcDiff(startTime, endTime) {
@@ -104,63 +90,68 @@ $(function () {
         return end - start;
     }
 
+    //API KEY and BASE_URL for query
     const API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI5NGRlNzRiZjE3MTY1MDU4ZWQ1NDM4Y2U5ZDVlZjRlNiIsIm5iZiI6MTc5NDY5MjU0MS41MDgsInN1YiI6IjZhZjhkNWJkMTU1OGJkM2I2NjZlMDAxMSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.yKTaMuIK2xQv46JiiybHZwLWJO1hS_o9ZwFeSCARU48";
     const BASE_URL = `https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}`
 
     //new query code
     async function getMovieDetails() {
         const genreIds = {
-            action: 28,
-            adventure: 12,
-            animation: 16,
-            comedy: 35,
-            crime: 80,
-            documentary: 99,
-            drama: 18,
-            fantasy: 14,
-            horror: 27,
-            romance: 10749,
-            "science fiction": 878,
+            action: 28, adventure: 12, animation: 16, comedy: 35,
+            crime: 80, documentary: 99, drama: 18, fantasy: 14,
+            horror: 27, romance: 10749, "science fiction": 878,
             thriller: 53
         };
 
-        //write selected genres for query
         const selectedGenres = $(".genre-form select")
             .map(function () {
-            return genreIds[$(this).val().trim().toLowerCase()];
+                return genreIds[$(this).val().trim().toLowerCase()];
             })
             .get()
             .filter(Number.isInteger);
 
-        //create search params for movie search
-        const params = new URLSearchParams({
-            with_genres: [...new Set(selectedGenres)].join(","),
-            sort_by: "popularity.desc",
-            page: "1"
-        });
-
-        if (eventTime > 0) {
-            params.set("with_runtime.lte", String(eventTime));
-        }
-        //query
         const headers = {
             accept: "application/json",
             Authorization: `Bearer ${API_KEY}`
         };
 
-        const discoveryResponse = await fetch(
-            `https://api.themoviedb.org/3/discover/movie?${params}`,
-            { headers }
+        while (
+            pendingResults.length < BATCH_SIZE &&
+            nextDiscoveryPage <= totalDiscoveryPages
+        ) {
+            const params = new URLSearchParams({
+                with_genres: [...new Set(selectedGenres)].join(","),
+                sort_by: "popularity.desc",
+                page: String(nextDiscoveryPage)
+            });
+
+            if (eventTime > 0) {
+                params.set("with_runtime.lte", String(eventTime));
+            }
+
+            const response = await fetch(
+                `https://api.themoviedb.org/3/discover/movie?${params}`,
+                { headers }
+            );
+
+            if (!response.ok) {
+                throw new Error(`TMDB search failed: ${response.status}`);
+            }
+
+            const data = await response.json();
+            totalDiscoveryPages = Number(data.total_pages) || 0;
+            nextDiscoveryPage += 1;
+            pendingResults.push(...(data.results || []));
+        }
+
+        //ensures that movie.card amount doesn't go over 40 
+        const cardCount = $("#movie-results .movie-card").length;
+        const batch = pendingResults.splice(
+            0,
+            Math.min(BATCH_SIZE, MAX_MOVIES - cardCount)
         );
 
-        if (!discoveryResponse.ok) {
-            throw new Error(`TMDB movie search failed: ${discoveryResponse.status}`);
-        }
-        //get query data
-        const discoveryData = await discoveryResponse.json();
-        $("#movie-results").empty();
-
-        for (const result of (discoveryData.results || []).slice(0, 10)) {
+        for (const result of batch) {
             const detailsUrl = new URL(
                 `https://api.themoviedb.org/3/movie/${result.id}`
             );
@@ -169,15 +160,58 @@ $(function () {
             const detailsResponse = await fetch(detailsUrl, { headers });
 
             if (!detailsResponse.ok) {
-                throw new Error(
-                    `TMDB details request failed for movie ${result.id}: ${detailsResponse.status}`
-                );
+                throw new Error(`TMDB details failed: ${detailsResponse.status}`);
             }
 
             createMovieCard(await detailsResponse.json());
         }
     }
-    
+
+    //runMovieBatch query so that it works for inital query and load more query
+    async function runMovieBatch(reset = false) {
+        if (isLoadingBatch) return;
+
+        if (reset) {
+            nextDiscoveryPage = 1;
+            pendingResults = [];
+            totalDiscoveryPages = Infinity;
+            $("#movie-results").empty();
+        }
+
+        isLoadingBatch = true;
+        $("#load-more-btn").prop("disabled", true);
+
+        try {
+            await getMovieDetails(); // append after the current movie cards
+        } catch (error) {
+            console.error("Could not load movie suggestions:", error);
+            alert("Could not load movies. Please try again.");
+        } finally {
+            isLoadingBatch = false;
+
+            const cardCount = $("#movie-results .movie-card").length;
+            const hasMoreResults =
+                pendingResults.length > 0 ||
+                nextDiscoveryPage <= totalDiscoveryPages;
+
+            $("#load-more-btn").prop( //so that load more doesn't work if card count is at max amount
+                "disabled",
+                cardCount >= MAX_MOVIES || !hasMoreResults
+            );
+        }
+    }
+
+    //added in new button click functions for submit genre and load more to 
+    // part of updating the load more function query
+    $("#submit-genres-btn").on("click", function () {
+        runMovieBatch(true);
+    });
+
+    $("#load-more-btn").on("click", function () {
+        runMovieBatch(false);
+    });
+
+
     //create movie card using query
     function createMovieCard(movie) {
         const title = movie.title || "Untitled movie";
@@ -217,7 +251,7 @@ $(function () {
         $(".movie-card.selected").each(function() {
             selectedMovies.push($(this).data("movie-id"));
         });
-        localStorage.setItem("selectedMovies", JSON.stringify(selectedMovies));
+        localStorage.setItem("selectedMovies", JSON.stringify(selectedMovies)); //here is the local storage for selected movies - JP
     };
 
 
@@ -231,10 +265,12 @@ $(function () {
         }, 0);
     }
 
+    //to accommadate for times of recommended breaks - JP
     function getBreakBuffer(runtime) {
         return Math.floor(runtime / 240) * 30;
     }
 
+    //ensure movie selection doesn't go over remaining time
     function updateRemainingTimeDisplay() {
         const runtime = getSelectedRuntime();
         remainingTime = Math.max(0, eventTime - runtime - getBreakBuffer(runtime));
@@ -256,48 +292,12 @@ $(function () {
                 alert("Movie selection goes over event time.");
                 return;
             }
-        }
+        };
 
         card.toggleClass("selected", selecting);
         $(this).text(selecting ? "Deselect" : "Select");
 
         updateRemainingTimeDisplay();
         saveMovieSelection();
-    });
-
-    //Load more movies if needed, using Load More button
-    $("#load-more-btn").on("click", function () {
-        loadMoreMoviesIfNeeded(); 
-    });
-
-    //load more movies if needed, using Load More button
-    function loadMoreMovies() {
-        $("#load-more-btn").on("click", function () { //load more button somewhere on movie selection page
-            if (remainingTime > 0) {
-                fetchMoreMovies();
-            } else {
-                alert("You have no remaining time to select a movie.");
-            }
-        });
-    };
-
-    //fetch more movies
-    function fetchMoreMovies() {
-        const params = new URLSearchParams({
-            with_genres: genreSelections.join(','), // join selected genres with commas
-            //removed release date
-            video_duration: eventTime, // minutes
-            sort_by: 'popularity.desc', //popularity descending
-            });  
-        getMovieDetails(movie.id); //get movie details for each movie returned 
-    };
-
-    //remove saved movie for remove button click event
-    $(".remove-movie-btn").on("click", function () { 
-        const movieId = $(this).closest(".movie-card").data("movie-id");
-        let selectedMovies = JSON.parse(localStorage.getItem("selectedMovies")) || [];
-        selectedMovies = selectedMovies.filter(id => id !== movieId);
-        localStorage.setItem("selectedMovies", JSON.stringify(selectedMovies)); //local storage for selected movies
-        $(this).closest(".movie-card").removeClass("selected");
     });
 });
