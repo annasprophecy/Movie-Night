@@ -20,7 +20,7 @@
       <!--Website Description-->
       <section id="intro-section">
         <h2>Plan your movie night</h2>
-        <p>Give more details about your group.</p>
+        <p>Give me details about your night.</p>
 
         <form id="movie-form">
           <label for="people">Number of People:</label>
@@ -60,16 +60,13 @@
             <option value="nut-free">Nut Free</option>
           </select>
 
-          <label for="release-date">Movie Release Date:</label>
-          <input id="release-date" name="release-date" type="date" />
-
           <label for="start_time">Start time:</label>
           <input id="start_time" name="start_time" type="time" required />
 
           <label for="end_time">End time:</label>
           <input id="end_time" name="end_time" type="time" required />
 
-          <button id="submit-btn" type="submit">Continue</button>
+          <button id="submit-btn" type="submit">Load Genres</button>
         </form>
       </section>
 
@@ -80,8 +77,9 @@
         <template id="genre-form-template">
           <form class="genre-form">
             <label>
-              Genre
-              <select id="genre" name="genre">
+            Genre
+            <p>Click each genre you would like to select or deselect.</p>
+            <select name="genre" multiple size="6" required>
                 <option value="comedy">Comedy</option>
                 <option value="action">Action</option>
                 <option value="adventure">Adventure</option>

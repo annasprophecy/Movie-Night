@@ -42,7 +42,7 @@ $(function () {
         let endTime = $("#end_time").val();
 
         createGenreForm(people); //call genre form 
-        
+
         //event time calculation
         eventTime = calcDiff($("#start_time").val(), $("#end_time").val());
         remainingTime = eventTime;
@@ -59,17 +59,15 @@ $(function () {
         }
     };
 
-    //set genre selections (for multiple selections without duplicates)
-    let genreSelections = [];
+       // selects genre without having to hold down ctrl
+        $("#genre-forms").on("mousedown", "select option", function(event) {
+            event.preventDefault();
 
-    //get genres
-    $("#genre-form").on("submit", function (){
-        let genre = $("#genre").val().trim().toLowerCase();
-         if (!genreSelections.includes(genreID[genre])) {
-            genreSelections.push(genreID[genre]);
-        }; 
-    });
+            $(this).prop("selected", !$(this).prop("selected"));
+            $(this).parent().focus();
 
+        });
+        
     //fix times
     function timeToMinutes(time) {
     const [hours, minutes] = time.split(":").map(Number);
@@ -94,7 +92,7 @@ $(function () {
     const API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI5NGRlNzRiZjE3MTY1MDU4ZWQ1NDM4Y2U5ZDVlZjRlNiIsIm5iZiI6MTc5NDY5MjU0MS41MDgsInN1YiI6IjZhZjhkNWJkMTU1OGJkM2I2NjZlMDAxMSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.yKTaMuIK2xQv46JiiybHZwLWJO1hS_o9ZwFeSCARU48";
     const BASE_URL = `https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}`
 
-    //new query code
+    //new query code & handles genre collection
     async function getMovieDetails() {
         const genreIds = {
             action: 28, adventure: 12, animation: 16, comedy: 35,
@@ -105,9 +103,10 @@ $(function () {
 
         const selectedGenres = $(".genre-form select")
             .map(function () {
-                return genreIds[$(this).val().trim().toLowerCase()];
+                return $(this).val() || [];
             })
             .get()
+            .map(genre => genreIds[genre])
             .filter(Number.isInteger);
 
         const headers = {
@@ -204,6 +203,26 @@ $(function () {
     //added in new button click functions for submit genre and load more to 
     // part of updating the load more function query
     $("#submit-genres-btn").on("click", function () {
+
+        if(!$("#movie-form")[0].reportValidity()) {
+            return;
+        }
+
+        // makes sure genres forms generate
+        const genreForms =$(".genre-form").toArray();
+
+        if (genreForms.length === 0) {
+            alert("Please load the genre forms first.")
+            return;
+        }
+        
+        // each person selects at least one genre
+
+        for(const form of genreForms) {
+            if (!form.reportValidity()) {
+                return;
+            }
+        }
         runMovieBatch(true);
     });
 
@@ -238,7 +257,7 @@ $(function () {
         $("<p>").text(`Director: ${director}`).appendTo(card);
         $("<p>").text(`Genres: ${genres}`).appendTo(card);
         $("<p>").text(`Release Date: ${movie.release_date || "N/A"}`).appendTo(card);
-        $("<p>").text(movie.overview || "No overview available.").appendTo(card);
+        $("<p>").addClass("movie-description").text(movie.overview || "No overview available.").appendTo(card);
         $("<p>").text(`Runtime: ${movie.runtime ? `${movie.runtime} minutes` : "N/A"}`).appendTo(card);
         $("<button>").addClass("select-movie-btn").attr("type", "button").text("Select").appendTo(card);
 
