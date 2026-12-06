@@ -1,0 +1,454 @@
+/* Base page styles */
+:root {
+  --background: #f4f7fb;
+  --surface: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --primary: #4f46e5;
+  --primary-dark: #3730a3;
+  --border: #dbe2ea;
+  --shadow: 0 12px 30px rgba(31, 41, 55, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+}
+
+header {
+  padding: 3rem 1rem 2.5rem;
+  background: linear-gradient(135deg, #312e81, #4f46e5);
+  color: #ffffff;
+  text-align: center;
+}
+
+header h1,
+header p {
+  margin: 0;
+}
+
+header h1 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+}
+
+header p {
+  margin-top: 0.5rem;
+  color: #e0e7ff;
+}
+
+main {
+  width: min(1100px, calc(100% - 2rem));
+  margin: 2rem auto 4rem;
+}
+
+section {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow);
+}
+
+h2 {
+  margin-top: 0;
+  color: #312e81;
+}
+
+form {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 520px;
+}
+
+label {
+  margin-top: 0.5rem;
+  font-weight: 700;
+}
+
+input,
+select,
+button {
+  min-height: 2.75rem;
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text);
+}
+
+input:focus,
+select:focus {
+  outline: 3px solid rgba(79, 70, 229, 0.2);
+  border-color: var(--primary);
+}
+
+button {
+  width: fit-content;
+  margin-top: 0.75rem;
+  padding: 0.65rem 1rem;
+  border: 0;
+  background: var(--primary);
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+button:hover {
+  background: var(--primary-dark);
+}
+
+button:focus-visible {
+  outline: 3px solid #a5b4fc;
+  outline-offset: 2px;
+}
+
+#genre-forms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+#genre-forms form {
+  max-width: none;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: #f8fafc;
+}
+
+#movie-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+}
+
+.movie-card {
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(31, 41, 55, 0.1);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.movie-card:hover {
+  transform: translateY(-3px);
+}
+
+.movie-card.selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+.movie-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: #e5e7eb;
+}
+
+.movie-card h3,
+.movie-card p,
+.movie-card button {
+  margin-left: 1rem;
+  margin-right: 1rem;
+}
+
+.movie-card h3 {
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.movie-card p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.movie-card button {
+  margin-bottom: 1rem;
+}
+
+#remaining-time {
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  main {
+    width: min(100% - 1rem, 1100px);
+    margin-top: 1rem;
+  }
+
+  section {
+    padding: 1rem;
+  }
+}
+.start-navigation {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+.page-navigation {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  flex-wrap: wrap;
+}
+
+.nav-btn {
+  display: inline-block;
+  background: var(--primary);
+  color: white;
+  padding: 0.65rem 1rem;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nav-btn:hover {
+  background: var(--primary-dark);
+}
+
+.nav-btn:focus-visible {
+  outline: 3px solid #a5b4fc;
+  outline-offset: 2px;
+}
+
+/* LANDING PAGE */
+
+/* Center the website introduction */
+#home-intro {
+  text-align: center;
+}
+
+.activity-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.activity-card {
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.activity-card h3 {
+  color: var(--primary-dark);
+  margin-top: 0;
+}
+
+.activity-card p {
+  color: var(--muted);
+  margin-bottom: 0;
+}
+/* Summary page - Main layout */
+
+.summary-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+/* Movie night form layout */
+
+#movie-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  max-width: none;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+#submit-btn {
+  grid-column: 1 / -1;
+}
+/* Movie page - Food recommendations */
+
+#food-section {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+}
+
+#food-section h2 {
+  color: #92400e;
+}
+
+#food-recommendations {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+/* Summary page - Event details */
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.summary-item {
+  background: #eef2ff;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #c7d2fe;
+}
+
+.summary-item h3 {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-top: 0;
+}
+
+.summary-item p {
+  font-weight: bold;
+  color: var(--primary-dark);
+  margin-bottom: 0;
+}
+/* Summary page - Selected movies */
+
+.summary-movie {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.summary-movie h3 {
+  color: var(--primary-dark);
+  margin-top: 0;
+}
+
+.summary-movie p {
+  color: var(--muted);
+}
+
+.runtime-summary {
+  background: #eef2ff;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  margin-top: 1.5rem;
+}
+/* Summary page - Food recommendations */
+
+#food-summary {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+}
+
+#food-summary h2 {
+  color: #92400e;
+}
+
+.food-card {
+  background: white;
+  border: 1px solid #fde68a;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.food-image {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
+.food-name {
+  color: #92400e;
+  margin-bottom: 0.5rem;
+}
+
+.food-description {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.food-cost {
+  font-weight: bold;
+}
+
+.food-total,
+.budget-summary {
+  color: #92400e;
+  font-weight: bold;
+}
+/* Summary page - Navigation buttons */
+
+.summary-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+#back-to-movies {
+  background: var(--primary);
+}
+
+#share-summary {
+  background: var(--primary-dark);
+}
+
+#restart-plan {
+  background: transparent;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+}
+
+#restart-plan:hover {
+  background: #eef2ff;
+}
+
+#share-message {
+  text-align: center;
+  color: var(--primary-dark);
+  font-weight: bold;
+}
+
+.summary-error {
+  text-align: center;
+  color: #991b1b;
+}
+/* Website attribution */
+
+.site-footer {
+  text-align: center;
+  padding: 2rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.site-footer a {
+  color: var(--primary);
+}
