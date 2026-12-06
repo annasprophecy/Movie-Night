@@ -13,7 +13,6 @@ $(function () {
     if (!savedPlan) {
       return null;
     }
-  
 
     try {
       const plan = JSON.parse(savedPlan);
