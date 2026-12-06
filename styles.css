@@ -233,6 +233,37 @@ button:focus-visible {
   outline: 3px solid #a5b4fc;
   outline-offset: 2px;
 }
+
+/* LANDING PAGE */
+
+/* Center the website introduction */
+#home-intro {
+  text-align: center;
+}
+
+.activity-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.activity-card {
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.activity-card h3 {
+  color: var(--primary-dark);
+  margin-top: 0;
+}
+
+.activity-card p {
+  color: var(--muted);
+  margin-bottom: 0;
+}
 /* Summary page - Main layout */
 
 .summary-layout {
@@ -240,6 +271,40 @@ button:focus-visible {
   grid-template-columns: 2fr 1fr;
   gap: 1.5rem;
   align-items: start;
+}
+/* Movie night form layout */
+
+#movie-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  max-width: none;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+#submit-btn {
+  grid-column: 1 / -1;
+}
+/* Movie page - Food recommendations */
+
+#food-section {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+}
+
+#food-section h2 {
+  color: #92400e;
+}
+
+#food-recommendations {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
 }
 /* Summary page - Event details */
 
