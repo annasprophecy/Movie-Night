@@ -1,50 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Movie Night</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
 
-<body>
-
+  <body>
     <!--Header-->
 
     <header>
-        <h1>Movie Night Selector</h1>
-        <p>Find something that everyone will enjoy!</p>
+      <h1>Movie Night Selector</h1>
+      <p>Find something that everyone will enjoy!</p>
     </header>
 
     <main>
-        <!--Website Description-->
-        <section id="intro-section">
-            <h2>Plan your movie night</h2>
-            <p>Give more details about your group and the available times.</p>
+      <!--Website Description-->
+      <section id="intro-section">
+        <h2>Plan your movie night</h2>
+        <p>Give more details about your group.</p>
 
-            <form id="movie-form">
-                <label for="people">Number of People:</label>
-                <input id="people" name="people" type="number" min="1" required>
+        <form id="movie-form">
+          <label for="people">Number of People:</label>
+          <input id="people" name="people" type="number" min="1" required />
 
-                <label for="release-date">Release Date:</label>
-                <input id="release-date" name="release-date" type="date">
+          <label for="release-date">Movie Release Date:</label>
+          <input id="release-date" name="release-date" type="date" />
 
-                <label for="start_time">Start time:</label>
-                <input id="start_time" name="start_time" type="time" required>
+          <label for="start_time">Start time:</label>
+          <input id="start_time" name="start_time" type="time" required />
 
-                <label for="end_time">End time:</label>
-                <input id="end_time" name="end_time" type="time" required>
+          <label for="end_time">End time:</label>
+          <input id="end_time" name="end_time" type="time" required />
 
-                <button id="submit-btn" type="submit">Continue</button>
-            </form>
-        </section>
+          <button id="submit-btn" type="submit">Continue</button>
+        </form>
+      </section>
 
-        <section id="genre-section">
-            <h2>Choose a genre</h2>
-            <div id="genre-forms"></div>
+      <section id="genre-section">
+        <h2>Choose a genre</h2>
+        <div id="genre-forms"></div>
 
+<<<<<<< HEAD
             <template id="genre-form-template">
                 <form class="genre-form">
                     <label for="genre">Genre</label>
@@ -66,19 +65,44 @@
                 </form>
             </template>
         </section>
+=======
+        <template id="genre-form-template">
+          <form class="genre-form">
+            <label>
+              Genre
+              <select id="genre" name="genre">
+                <option value="comedy">Comedy</option>
+                <option value="action">Action</option>
+                <option value="adventure">Adventure</option>
+                <option value="animation">Animation</option>
+                <option value="crime">Crime</option>
+                <option value="documentary">Documentary</option>
+                <option value="drama">Drama</option>
+                <option value="fantasy">Fantasy</option>
+                <option value="horror">Horror</option>
+                <option value="romance">Romance</option>
+                <option value="science fiction">Science fiction</option>
+                <option value="thriller">Thriller</option>
+              </select>
+            </label>
+          </form>
+        </template>
+      </section>
+>>>>>>> 31f584823c8a81c0f271c7c94c352e4e6a8ecc53
 
-        <section id="results-section">
-            <h2>Movie suggestions</h2>
-            <div id="movie-results"></div>
-            <button id="load-more-btn" type="button">Load More</button>
-            <p>Remaining time: <span id="remaining-time">0</span></p>
-        </section>
+      <section id="results-section">
+        <h2>Movie suggestions</h2>
+        <div id="movie-results"></div>
+        <button id="load-more-btn" type="button">Load More</button>
+        <p>Remaining time: <span id="remaining-time">0</span></p>
+      </section>
+      <nav class="page-navigation">
+        <a href="index.html" class="nav-btn" id="back-btn">Back to Home</a>
+        <a href="summary.html" class="nav-btn" id="summary-btn">View Summary</a>
+      </nav>
     </main>
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="movie.js"></script>
-</body>
-
-
-
+  </body>
 </html>
