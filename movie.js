@@ -1,30 +1,27 @@
 //edits
 
 $(function () {
-
     //define movie form variables
     let people = 0; 
-    let releaseDate_gte = 'YYYY-MM-DD';
-    let releaseDate_lte = 'YYYY-MM-DD';
+    //remove release date
     let startTime = 0;
     let endTime = 0;
 
-    //movie prefrences form - contains # of people, release dates(gte and lte), startTime and endTime
-    $("#movie-form").on("submit", function (){
+    $("#movie-form").on("submit", function (event) {
         event.preventDefault();
 
-        let people = $("#people").val();
-        let releaseDate_gte = $("#releaseDate_gte").val();
-        let releaseDate_lte = $("#releaseDate_lte").val();
-        let startTime = $("#start_time").val();
-        let endTime = $("#end_time").val();
+        const people = Number($("#people").val());
+        createGenreForm(people);
     });
 
-    //movie form submission to make genre forms for # of people
-    $("#submit-btn").on("click", function () {
-        $("#movie-form").submit();
-        createGenreForms(people);
-    });
+    function createGenreForm(people) {
+        $("#genre-forms").empty();
+
+        const genreForm = $("#genre-form-template").html();
+        for (let i = 0; i < people; i++) {
+            $("#genre-forms").append(genreForm);
+        }
+    };
 
     //fix start and end times
     function timeToMinutes(time) {
@@ -48,14 +45,6 @@ $(function () {
         let eventTime = endMinutes - startMinutes;
     };
 
-    //create genre form for each person
-    function createGenreForm(people) {
-        for (let i = 0; i < people; i++) {
-            let genreForm = $("genre-form-template").html;
-            $("#genre-forms").append(genreForm);
-
-        }
-    };
 
     let genreSelections = [];
 
@@ -110,11 +99,10 @@ $(function () {
     //movie query - fetchMovies
     async function fetchMovies() {
         const params = new URLSearchParams({
-            with_genres = genreSelections.join(','), // join selected genres with commas
-            release_date.gte = formatReleaseDate(releaseDate_gte),
-            release_date.lte = formatReleaseDate(releaseDate_lte),
-            video_duration = $("#time").val(), // minutes
-            sort_by = 'popularity.desc', //popularity descending
+            with_genres: genreSelections.join(','), // join selected genres with commas
+            //removed release date
+            video_duration: $("#time").val(), // minutes
+            sort_by: 'popularity.desc', //popularity descending
             });
 
             await fetch(`${BASE_URL}?${params}`)
@@ -220,8 +208,7 @@ $(function () {
     function fetchMoreMovies() {
         const params = new URLSearchParams({
             with_genres: $("#genre").val().join(','), // join selected genres with commas
-            primary_release_date,gte: $("#release-date").val(),
-            primary_release_date,lte: $("#release-date").val(),
+            //removed release date
             video_duration: $("#time").val(), // minutes
             sort_by: 'popularity.desc'
         });   
