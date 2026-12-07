@@ -19,7 +19,7 @@ $(function () {
     //removed release date
     let startTime = 0;
     let endTime = 0;
-    
+
 
     //define food recommendation variables - FOR JP
     let event_type;
@@ -42,7 +42,7 @@ $(function () {
         let endTime = $("#end_time").val();
 
         createGenreForm(people); //call genre form 
-        
+
         //event time calculation
         eventTime = calcDiff($("#start_time").val(), $("#end_time").val());
         remainingTime = eventTime;
@@ -59,16 +59,13 @@ $(function () {
         }
     };
 
-    // //set genre selections (for multiple selections without duplicates)
-    // let genreSelections = [];
+    // Select genres without holding down Ctrl
+    $("#genre-forms").on("mousedown", "select option", function(event) {
+        event.preventDefault();
 
-    // //get genres
-    // $("#genre-form").on("submit", function (){
-    //     let genre = $("#genre").val();
-    //      if (!genreSelections.includes(genre)) {
-    //         genreSelections.push(genre);
-    //     }; 
-    // });
+        $(this).prop("selected", !$(this).prop("selected"));
+        $(this).parent().focus();
+    });
 
     //fix times
     function timeToMinutes(time) {
@@ -104,18 +101,14 @@ $(function () {
         };
 
         //new selected genre form
-        const selectedGenres = [];
+        const selectedGenres = $(".genre-form select")
+            .map(function () {
+            return $(this).val() || [];
+            })
+            .get()
+            .map(genre => genreIds[genre])
+            .filter(Number.isInteger);
 
-        $(".genre-form select").each(function () {
-            const values = $(this).val() || [];
-
-            for (const genre of values) {
-                const id = genreIds[genre.toLowerCase()];
-                if (Number.isInteger(id)) {
-                    selectedGenres.push(id);
-                }
-            }
-        });
 
         const headers = {
             accept: "application/json",
@@ -264,7 +257,7 @@ $(function () {
 
     //set total time of selected movies to ensure selections don't go over time set in movie form
     let totalTime = 0;
-    
+
     //updated remaining time logic
     function getSelectedRuntime() {
         return $(".movie-card.selected").toArray().reduce((total, card) => {
