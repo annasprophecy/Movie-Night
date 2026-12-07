@@ -1,83 +1,164 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Movie Night</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
 
-<body>
-
+  <body>
     <!--Header-->
 
     <header>
-        <h1>Movie Night Selector</h1>
-        <p>Find something that everyone will enjoy!</p>
+      <h1>Movie Night Selector</h1>
+      <p>Find something that everyone will enjoy!</p>
     </header>
 
     <main>
-        <!--Website Description-->
-        <section id="intro-section">
-            <h2>Plan your movie night</h2>
-            <p>Give more details about your group and the available times.</p>
+      <!--Website Description-->
+      <section id="intro-section">
+        <h2>Plan your movie night</h2>
+        <p>Give me details about your night.</p>
 
-            <form id="movie-form">
-                <label for="people">Number of People:</label>
-                <input id="people" name="people" type="number" min="1" required>
+        <form id="movie-form">
+          <label for="people">Number of People:</label>
+          <input id="people" name="people" type="number" min="1" required />
+          <!-- Type of movie night -->
+          <label for="event-type">Event Type:</label>
 
-                <label for="release-date">Release Date:</label>
-                <input id="release-date" name="release-date" type="date">
+          <select id="event-type" name="event-type" required>
+            <option value="">Choose an event type</option>
+            <option value="family">Family Bonding</option>
+            <option value="couple">Date Night</option>
+            <option value="friends">Group Hangout</option>
+          </select>
 
-                <label for="start_time">Start time:</label>
-                <input id="start_time" name="start_time" type="time" required>
+          <!-- Food budget -->
+          <label for="budget">Snack Budget ($):</label>
 
-                <label for="end_time">End time:</label>
-                <input id="end_time" name="end_time" type="time" required>
+          <input
+            id="budget"
+            name="budget"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="Example: 50"
+            required
+          />
 
-                <button id="submit-btn" type="submit">Continue</button>
-            </form>
-        </section>
+          <!-- Dietary restrictions -->
+          <label for="dietary-restrictions">Dietary Restrictions:</label>
 
-        <section id="genre-section">
-            <h2>Choose a genre</h2>
-            <div id="genre-forms"></div>
+          <select id="dietary-restrictions" name="dietary-restrictions">
+            <option value="none">None</option>
+            <option value="vegetarian">Vegetarian</option>
+            <option value="vegan">Vegan</option>
+            <option value="gluten-free">Gluten Free</option>
+            <option value="dairy-free">Dairy Free</option>
+            <option value="nut-free">Nut Free</option>
+          </select>
 
-            <template id="genre-form-template">
-                <form class="genre-form">
-                    <label for="genre">Genre</label>
-                    <select id="genre" name="genre">
-                        <option value="comedy">Comedy</option>
-                        <option value="action">Action</option>
-                        <option value="adventure">Adventure</option>
-                        <option value="animation">Animation</option>
-                        <option value="crime">Crime</option>
-                        <option value="documentary">Documentary</option>
-                        <option value="drama">Drama</option>
-                        <option value="fantasy">Fantasy</option>
-                        <option value="horror">Horror</option>
-                        <option value="romance">Romance</option>
-                        <option value="science fiction">Science fiction</option>
-                        <option value="thriller">Thriller</option>
-                    </select>
-                </form>
-            </template>
-        </section>
+          <label for="start_time">Start time:</label>
+          <input id="start_time" name="start_time" type="time" required />
 
-        <section id="results-section">
-            <h2>Movie suggestions</h2>
-            <div id="movie-results"></div>
-            <button id="load-more-btn" type="button">Load More</button>
-            <p>Remaining time: <span id="remaining-time">0</span></p>
-        </section>
+          <label for="end_time">End time:</label>
+          <input id="end_time" name="end_time" type="time" required />
+
+          <button id="submit-btn" type="submit">Load Genres</button>
+        </form>
+      </section>
+
+      <section id="genre-section">
+        <h2>Choose a genre</h2>
+        <div id="genre-forms"></div>
+
+        <template id="genre-form-template">
+          <form class="genre-form">
+            <label>
+            Genre
+            <p>Click each genre you would like to select or deselect.</p>
+            <select name="genre" multiple size="6" required>
+                <option value="comedy">Comedy</option>
+                <option value="action">Action</option>
+                <option value="adventure">Adventure</option>
+                <option value="animation">Animation</option>
+                <option value="crime">Crime</option>
+                <option value="documentary">Documentary</option>
+                <option value="drama">Drama</option>
+                <option value="fantasy">Fantasy</option>
+                <option value="horror">Horror</option>
+                <option value="romance">Romance</option>
+                <option value="science fiction">Science fiction</option>
+                <option value="thriller">Thriller</option>
+              </select>
+            </label>
+          </form>
+        </template>
+        <button id="submit-genres-btn" type="button">
+    Submit Genres
+</button>
+      </section>
+
+      <section id="results-section">
+        <h2>Movie suggestions</h2>
+        <div id="movie-results"></div>
+        <button id="load-more-btn" type="button">Load More</button>
+        <p>Remaining time: <span id="remaining-time">0</span></p>
+      </section>
+
+      <!-- Food recommendations -->
+      <section id="food-section">
+        <h2>Food Recommendations</h2>
+
+        <p>
+          Complete your movie night with snacks that pair well with your
+          selected movies.
+        </p>
+
+        <!-- Container for generated food recommendations -->
+        <div id="food-recommendations">
+          <!-- Default food recommendation -->
+          <div class="food-card">
+            <img
+              src="images/food/popcorn.jpg"
+              alt="Bowl of popcorn"
+              class="food-image"
+            />
+
+            <h3 class="food-name">Classic Popcorn</h3>
+
+            <p class="food-description">
+              A classic movie night snack that is easy to share with your group.
+            </p>
+          </div>
+
+          <!-- Default drink recommendation -->
+          <div class="food-card">
+            <img
+              src="images/food/sparkling-water.jpg"
+              alt="Sparkling water"
+              class="food-image"
+            />
+
+            <h3 class="food-name">Sparkling Water</h3>
+
+            <p class="food-description">
+              A refreshing drink to enjoy alongside your favorite snacks.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <nav class="page-navigation">
+        <a href="index.html" class="nav-btn" id="back-btn">Back to Home</a>
+        <a href="summary.html" class="nav-btn" id="summary-btn">View Summary</a>
+      </nav>
     </main>
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="food.js"></script>
     <script src="movie.js"></script>
-</body>
-
-
-
+  </body>
 </html>

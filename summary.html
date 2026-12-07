@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Movie Night Summary</title>
+
+    <!-- connect to stylesheet -->
+
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <header>
+      <h1>Movie Night Summary</h1>
+      <p>Your perfect night, planned together without a fight.</p>
+    </header>
+
+    <main>
+      <!-- container for whole summary -->
+      <div id="summary-card">
+        <!-- event info -->
+
+        <section id="event-summary">
+          <h2>Event Details</h2>
+
+          <div class="summary-grid">
+            <div class="summary-item">
+              <h3>Event Type</h3>
+              <p id="summary-event-type">--</p>
+            </div>
+
+            <div class="summary-item">
+              <h3>Number of People</h3>
+              <p id="summary-people">--</p>
+            </div>
+            <div class="summary-item">
+              <h3>Dietary Restrictions</h3>
+              <p id="summary-diet">--</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- arranging food and movies  -->
+
+        <div class="summary-layout">
+          <!-- movie slected -->
+
+          <section id="movie-summary">
+            <h2>Selected Movies</h2>
+
+            <div id="summary-movies">
+              <div class="summary-movie">
+                <h3>Movie Title</h3>
+                <p>Genre: --</p>
+                <p>Runtime: --</p>
+              </div>
+            </div>
+
+            <!-- movie runtime and planned breaks -->
+            <div class="runtime-summary">
+              <p>
+                <strong>Total Runtime:</strong>
+                <span id="summary-runtime">0 hr 0 min</span>
+              </p>
+              <p>
+                <strong>Planned Breaks:</strong>
+                <span id="summary-breaks">--</span>
+              </p>
+            </div>
+          </section>
+
+          <!-- food recs -->
+          <section id="food-summary">
+            <h2>Snack Suggestions</h2>
+            <p>Complete your movie night with some tasty food.</p>
+
+            <!-- food cards -->
+            <div id="summary-food">
+              <div class="food-card">
+                <img
+                  src="images/food/popcorn.jpg"
+                  alt="Popcorn"
+                  class="food-image"
+                />
+                <h3 class="food-name">Food Name</h3>
+
+                <p class="food-description">Food recommendation description.</p>
+
+                <p class="food-cost">Estimate cost: --</p>
+              </div>
+            </div>
+
+            <!-- estimated food cost -->
+            <p class="budget-summary">
+              <strong>Estimated Snack Cost:</strong>
+              <span id="summary-budget">$0.00</span>
+            </p>
+          </section>
+        </div>
+      </div>
+      <!-- summary nav and sharing btns -->
+
+      <div class="summary-actions">
+       <a href="movie.html" class="nav-btn" id="back-to-movies">Back to Movies</a> 
+        <button id="share-summary" type="button">Copy Summary</button>
+        <button id="restart-plan" type="button">Restart Plan</button>
+      </div>
+
+      <!-- display feedback when summar is copied -->
+      <p id="share-message" role="status"></p>
+    </main>
+
+    <!-- movie database attribute -->
+    <footer class="site-footer">
+      <a href="https://www.themoviedb.org/"> The Movie Database </a>
+      <p>The website uses TMDB API.</p>
+    </footer>
+
+    <!-- connect jQuery and rest of js -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="food.js"></script>
+    <script src="summary.js"></script>
+  </body>
+</html>
