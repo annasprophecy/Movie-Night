@@ -19,8 +19,8 @@
     <main>
       <!--Website Description-->
       <section id="intro-section">
-        <h2>Plan your movie night</h2>
-        <p>Give me details about your night.</p>
+        <h2>Plan Your Movie Night</h2>
+        <p>Enter details about your night plans. Once finished, click submit to load the genre options.</p>
 
         <form id="movie-form">
           <label for="people">Number of People:</label>
@@ -66,19 +66,20 @@
           <label for="end_time">End time:</label>
           <input id="end_time" name="end_time" type="time" required />
 
-          <button id="submit-btn" type="submit">Load Genres</button>
+          <button id="submit-btn" type="submit">Submit</button>
         </form>
       </section>
 
       <section id="genre-section">
-        <h2>Choose a genre</h2>
+        <h2>Genre Options</h2>
+        <p>Select at least one genre for each person in your group. Once finished, click submit to load the movie suggestions.</p>
         <div id="genre-forms"></div>
 
         <template id="genre-form-template">
           <form class="genre-form">
             <label>
             Genre
-            <p>Click each genre you would like to select or deselect.</p>
+            <p>Click on each genre you would like to select or deselect.</p>
             <select name="genre" multiple size="6" required>
                 <option value="comedy">Comedy</option>
                 <option value="action">Action</option>
@@ -97,12 +98,13 @@
           </form>
         </template>
         <button id="submit-genres-btn" type="button">
-    Submit Genres
+    Submit
 </button>
       </section>
 
       <section id="results-section">
         <h2>Movie suggestions</h2>
+        <p>These are your movie suggestions. Click on "Load More" to load more movie options of the same genres.</p>
         <div id="movie-results"></div>
         <button id="load-more-btn" type="button">Load More</button>
         <p>Remaining time: <span id="remaining-time">0</span></p>
@@ -150,6 +152,8 @@
           </div>
         </div>
       </section>
+    
+        <p>Click on "Back to Home" to go back to our Home Page, or "View Summary" to view a nice summary of your expected night.</p>
 
       <nav class="page-navigation">
         <a href="index.html" class="nav-btn" id="back-btn">Back to Home</a>
