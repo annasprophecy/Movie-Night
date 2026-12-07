@@ -105,7 +105,7 @@ $(function () {
 
         const selectedGenres = $(".genre-form select")
             .map(function () {
-                return genreIds[$(this).val().trim().toLowerCase()];
+                return genreIds[$(this).val()];
             })
             .get()
             .filter(Number.isInteger);
