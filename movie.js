@@ -59,16 +59,16 @@ $(function () {
         }
     };
 
-    //set genre selections (for multiple selections without duplicates)
-    let genreSelections = [];
+    // //set genre selections (for multiple selections without duplicates)
+    // let genreSelections = [];
 
-    //get genres
-    $("#genre-form").on("submit", function (){
-        let genre = $("#genre").val().trim().toLowerCase();
-         if (!genreSelections.includes(genreID[genre])) {
-            genreSelections.push(genreID[genre]);
-        }; 
-    });
+    // //get genres
+    // $("#genre-form").on("submit", function (){
+    //     let genre = $("#genre").val();
+    //      if (!genreSelections.includes(genre)) {
+    //         genreSelections.push(genre);
+    //     }; 
+    // });
 
     //fix times
     function timeToMinutes(time) {
@@ -103,12 +103,19 @@ $(function () {
             thriller: 53
         };
 
-        const selectedGenres = $(".genre-form select")
-            .map(function () {
-                return genreIds[$(this).val()];
-            })
-            .get()
-            .filter(Number.isInteger);
+        //new selected genre form
+        const selectedGenres = [];
+
+        $(".genre-form select").each(function () {
+            const values = $(this).val() || [];
+
+            for (const genre of values) {
+                const id = genreIds[genre.toLowerCase()];
+                if (Number.isInteger(id)) {
+                    selectedGenres.push(id);
+                }
+            }
+        });
 
         const headers = {
             accept: "application/json",
@@ -120,7 +127,7 @@ $(function () {
             nextDiscoveryPage <= totalDiscoveryPages
         ) {
             const params = new URLSearchParams({
-                with_genres: [...new Set(selectedGenres)].join(","),
+                with_genres: [...new Set(selectedGenres)].join("|"),
                 sort_by: "popularity.desc",
                 page: String(nextDiscoveryPage)
             });
